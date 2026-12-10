@@ -1,5 +1,7 @@
 import { CONFIG } from "./config.js";
-import { parseCSV, rowsToItems, visibleItems, waLink, formatPrice } from "./lib.js";
+import { parseCSV, rowsToItems, visibleItems, waLink, formatPrice, isForSale } from "./lib.js";
+
+const photoUrl = (item, size = "") => `photos/${size && size + "/"}${encodeURIComponent(item.photo)}`;
 
 const $ = (id) => document.getElementById(id);
 const state = { items: [], query: "", category: "", sort: "newest" };
@@ -22,8 +24,8 @@ function card(item) {
   const btn = el("button", "card");
   btn.type = "button";
   const img = el("img");
-  img.src = `photos/thumb/${item.photo}`;
-  img.onerror = () => { img.onerror = null; img.src = `photos/${item.photo}`; };
+  img.src = photoUrl(item, "thumb");
+  img.onerror = () => { img.onerror = null; img.src = photoUrl(item); };
   img.alt = item.title;
   img.loading = "lazy";
   const body = el("div", "card-body");
@@ -36,7 +38,7 @@ function card(item) {
 }
 
 function openLightbox(item) {
-  $("lb-img").src = `photos/${item.photo}`;
+  $("lb-img").src = photoUrl(item);
   $("lb-img").alt = item.title;
   $("lb-badges").replaceChildren(...badges(item));
   $("lb-title").textContent = item.title;
@@ -47,8 +49,9 @@ function openLightbox(item) {
 }
 
 function renderChips() {
-  const available = new Set(state.items.filter((i) => i.status !== "sold").map((i) => i.category));
-  const cats = CONFIG.categories.filter((c) => available.has(c));
+  const present = new Set(state.items.filter(isForSale).map((i) => i.category).filter(Boolean));
+  // Fixed list first, then any category typed in the sheet that isn't on it.
+  const cats = [...CONFIG.categories.filter((c) => present.has(c)), ...[...present].filter((c) => !CONFIG.categories.includes(c))];
   const chips = [["", "Tümü"], ...cats.map((c) => [c, c])].map(([value, label]) => {
     const chip = el("button", "chip", label);
     chip.type = "button";
@@ -63,7 +66,7 @@ function render() {
   const shown = visibleItems(state.items, state);
   $("grid").replaceChildren(...shown.map(card));
   $("count").textContent = shown.length ? `${shown.length} ürün` : "";
-  const anyForSale = state.items.some((i) => i.status !== "sold");
+  const anyForSale = state.items.some(isForSale);
   $("empty").hidden = shown.length > 0;
   $("empty").textContent = anyForSale ? "Aramanla eşleşen ürün yok." : "Henüz ürün eklenmedi. Yakında!";
 }

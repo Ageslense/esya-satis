@@ -15,12 +15,13 @@ A one-page catalog of the things I'm selling before moving out: search, category
 | `title`, `description` | Free text, edit anytime. |
 | `category` | One of: Mobilya, Elektronik, Mutfak, Kitap, Giyim, Dekor, Diğer. |
 | `condition` | Çok iyi / İyi / Kullanılmış |
-| `price` | Lira, digits only (`1500`). Blank shows "Fiyat sorunuz". |
+| `price` | Whole lira (`1500`). A currency format like `₺1.500,00` also works. Blank shows "Fiyat sorunuz". |
 | `status` | Blank or `available` = for sale. `reserved` / `rezerve` = shown with a badge. `sold` / `satıldı` = hidden. |
 | `comps` | The listings the price was based on. Never shown on the page. |
 
 **Safe:** changing any cell below the header row, adding rows, deleting rows.
 **Breaks the page:** renaming or deleting a header in row 1, or moving the data to another tab.
+**Keep the column order:** the page finds columns by name, but pasted batches arrive in the order above.
 
 ## One-time sheet setup
 

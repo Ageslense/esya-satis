@@ -40,7 +40,8 @@ export function rowsToItems(rows) {
 
   return body
     .map((r) => {
-      const digits = get(r, "price").replace(/\D/g, "");
+      // Whole lira only: drop a kuruş part ("1.500,00", "1500.50"), keep thousands separators.
+      const digits = get(r, "price").replace(/[.,]\d{1,2}\s*$/, "").replace(/\D/g, "");
       return {
         id: Number(get(r, "id")) || 0,
         photo: get(r, "photo"),
@@ -54,6 +55,9 @@ export function rowsToItems(rows) {
     })
     .filter((item) => item.title && item.photo);
 }
+
+/** Reserved items are still for sale; only sold ones disappear. */
+export const isForSale = (item) => item.status !== "sold";
 
 const TR_MAP = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
 
@@ -77,7 +81,7 @@ export function visibleItems(items, { query = "", category = "", sort = "newest"
     "price-desc": byPrice(-1),
   };
   return items
-    .filter((i) => i.status !== "sold")
+    .filter(isForSale)
     .filter((i) => !category || i.category === category)
     .filter((i) => {
       const hay = fold(`${i.title} ${i.description}`);

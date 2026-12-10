@@ -1,6 +1,7 @@
 {
   "name": "esya-satis",
   "private": true,
+  "engines": { "node": ">=20.11" },
   "type": "module",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",

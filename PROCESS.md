@@ -10,7 +10,7 @@ npm install            # first time only
 npm run photos -- "<folder>"
 ```
 
-This assigns the next ids, writes `photos/<id>.jpg` and `photos/thumb/<id>.jpg` with metadata (GPS) stripped, and records each source file in `processed.json` so it's never added twice. Originals are untouched. Report any FAILED lines to Alp (HEIC: ask him to switch the camera to JPEG / "Most Compatible").
+This assigns the next ids, writes `photos/<id>.jpg` and `photos/thumb/<id>.jpg` with metadata (GPS) stripped, and records a hash of each photo in `processed.json` so it's never added twice, even if renamed. Originals are untouched. Report any FAILED lines to Alp (HEIC: ask him to switch the camera to JPEG / "Most Compatible").
 
 ## 2. Describe each item
 
@@ -32,7 +32,7 @@ Look at `photos/<id>.jpg` for each new id. One photo = one item; a pile of books
 
 ## 4. Hand over the rows
 
-Write `batches/<YYYY-MM-DD>-<n>.tsv`: one line per item, **no header**, tab-separated, columns in this order:
+Build the rows (keep them out of the repo: it is public, and `comps` is not for buyers): one line per item, **no header**, tab-separated, columns in this order:
 
 ```
 id  photo  title  category  condition  description  price  status  comps
@@ -40,7 +40,7 @@ id  photo  title  category  condition  description  price  status  comps
 
 `photo` = `<id>.jpg`, `price` = digits only, `status` = `available`. No tabs or line breaks inside a field.
 
-Commit and push `photos/`, `processed.json` and the batch file (Pages redeploys in about a minute). Then give Alp:
+Commit and push `photos/` and `processed.json` (Pages redeploys in about a minute). Then give Alp:
 
 - the TSV in a code block, with "paste into the first empty cell of column A",
 - a short summary of id, title and price, with `TAHMİN` items and any price you're unsure about flagged.

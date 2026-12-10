@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseCSV, rowsToItems, visibleItems, waLink, formatPrice, fold } from "../lib.js";
+import { parseCSV, rowsToItems, visibleItems, waLink, formatPrice, fold, isForSale } from "../lib.js";
 
 test("parseCSV handles quotes, commas, newlines and escaped quotes", () => {
   const csv = 'a,b,c\r\n1,"x, y","line1\nline2"\n2,"say ""hi""",\n';
@@ -35,6 +35,18 @@ test("rowsToItems parses Turkish-formatted prices", () => {
   const [a, b] = rowsToItems(rows);
   assert.equal(a.price, 1500);
   assert.equal(b.price, null);
+});
+
+test("rowsToItems drops kuruş decimals from currency-formatted prices", () => {
+  const prices = ["₺1.500,00", "1500.50", "1,500", "250 TL", "12.000"];
+  const rows = [header, ...prices.map((p, i) => [String(i + 1), "x.jpg", "A", "", "", "", p, "", ""])];
+  assert.deepEqual(rowsToItems(rows).map((i) => i.price), [1500, 1500, 1500, 250, 12000]);
+});
+
+test("isForSale is false only for sold items", () => {
+  assert.equal(isForSale({ status: "sold" }), false);
+  assert.equal(isForSale({ status: "reserved" }), true);
+  assert.equal(isForSale({ status: "available" }), true);
 });
 
 test("rowsToItems normalises status, including Turkish words", () => {

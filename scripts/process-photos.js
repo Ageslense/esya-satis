@@ -2,12 +2,21 @@
 // For each photo in the folder not processed before: assign the next id, write
 // photos/<id>.jpg (1600px) and photos/thumb/<id>.jpg (600px). Metadata (GPS!)
 // is dropped: sharp writes none unless asked. Originals are never touched.
+// processed.json is keyed by a hash of the file's bytes: a renamed photo is not
+// added twice, a reused file name (IMG_0001 after a reset) is not skipped, and
+// the public repo never shows the original file names.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "..");
 const ledgerPath = path.join(root, "processed.json");
+const SIZES = [
+  { dir: "photos", size: 1600, fit: "inside", quality: 78 },
+  { dir: "photos/thumb", size: 600, fit: "cover", quality: 72 },
+];
+
 const src = process.argv[2];
 if (!src || !fs.existsSync(src)) {
   console.error(`Folder not found: ${src ?? "(none given)"}`);
@@ -15,8 +24,9 @@ if (!src || !fs.existsSync(src)) {
 }
 
 const ledger = fs.existsSync(ledgerPath) ? JSON.parse(fs.readFileSync(ledgerPath, "utf8")) : {};
+const saveLedger = () => fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + "\n");
 let nextId = Math.max(0, ...Object.values(ledger)) + 1;
-fs.mkdirSync(path.join(root, "photos", "thumb"), { recursive: true });
+for (const { dir } of SIZES) fs.mkdirSync(path.join(root, dir), { recursive: true });
 
 const files = fs
   .readdirSync(src)
@@ -25,16 +35,22 @@ const files = fs
 
 const added = [];
 const failed = [];
+let skipped = 0;
 for (const file of files) {
-  if (file in ledger) continue;
+  const full = path.join(src, file);
+  const hash = crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex").slice(0, 16);
+  if (hash in ledger) { skipped++; continue; }
   const id = nextId;
   try {
-    const input = () => sharp(path.join(src, file)).rotate(); // apply EXIF orientation, then drop EXIF
-    await input().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 78, mozjpeg: true }).toFile(path.join(root, "photos", `${id}.jpg`));
-    await input().resize({ width: 600, height: 600, fit: "cover" })
-      .jpeg({ quality: 72, mozjpeg: true }).toFile(path.join(root, "photos", "thumb", `${id}.jpg`));
-    ledger[file] = id;
+    for (const { dir, size, fit, quality } of SIZES) {
+      await sharp(full)
+        .rotate() // apply EXIF orientation; EXIF itself is not written out
+        .resize({ width: size, height: size, fit, withoutEnlargement: fit === "inside" })
+        .jpeg({ quality, mozjpeg: true })
+        .toFile(path.join(root, dir, `${id}.jpg`));
+    }
+    ledger[hash] = id;
+    saveLedger(); // after every photo, so a crash midway loses nothing
     nextId++;
     added.push({ id, file });
   } catch (err) {
@@ -42,9 +58,7 @@ for (const file of files) {
   }
 }
 
-fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 2) + "\n");
-
-console.log(`New: ${added.length}, already done: ${files.length - added.length - failed.length}, failed: ${failed.length}`);
+console.log(`New: ${added.length}, already done: ${skipped}, failed: ${failed.length}`);
 for (const { id, file } of added) console.log(`  #${id}  photos/${id}.jpg  ← ${file}`);
 for (const { file, reason } of failed) console.log(`  FAILED ${file}: ${reason}`);
 if (failed.some((f) => /heic|heif/i.test(f.file))) {
