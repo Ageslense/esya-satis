@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taşınıyorum, her şey satılık · Tepebaşı, Eskişehir</title>
+  <meta name="description" content="Taşındığım için eşyalarımı satıyorum. Tepebaşı, Eskişehir. Alıcı teslim alır, sadece nakit.">
+  <meta property="og:title" content="Taşınıyorum, her şey satılık">
+  <meta property="og:description" content="Tepebaşı, Eskişehir · Alıcı teslim alır · Sadece nakit">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <h1>Taşınıyorum, her şey satılık</h1>
+    <ul class="facts">
+      <li>Tepebaşı, Eskişehir</li>
+      <li>Alıcı teslim alır</li>
+      <li>Sadece nakit</li>
+      <li>Fiyatlarda pazarlık payı var</li>
+    </ul>
+    <a class="wa-btn" id="wa-general" href="#" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
+  </header>
+
+  <main>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Ara: masa, kitap, lamba…" aria-label="Ara" autocomplete="off">
+      <select id="sort" aria-label="Sırala">
+        <option value="newest">En yeni</option>
+        <option value="price-asc">En ucuz</option>
+        <option value="price-desc">En pahalı</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden></p>
+  </main>
+
+  <dialog id="lightbox" aria-label="Ürün detayı">
+    <button class="close" id="lb-close" aria-label="Kapat">×</button>
+    <img id="lb-img" alt="">
+    <div class="lb-body">
+      <p class="badges" id="lb-badges"></p>
+      <h2 id="lb-title"></h2>
+      <p class="price" id="lb-price"></p>
+      <p id="lb-desc"></p>
+      <a class="wa-btn" id="lb-wa" href="#" target="_blank" rel="noopener">WhatsApp'tan sor</a>
+    </div>
+  </dialog>
+</body>
+</html>

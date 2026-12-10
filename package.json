@@ -1,0 +1,13 @@
+{
+  "name": "esya-satis",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "photos": "node scripts/process-photos.js",
+    "serve": "npx --yes serve -l 4173 ."
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}
